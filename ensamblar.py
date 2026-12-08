@@ -20,7 +20,7 @@ Opciones:
     --caso caso.json      toma R, C y el anclaje del archivo publico del randomizador
     --sin-anclaje         modo bonus: no usa el anclaje (RS CS RT CT se pueden omitir)
     --visualizar METODO   guarda ademas la imagen con las franjas rellenadas (lineal, cubico o armonico)
-    --config JSON         cambia la configuracion por defecto, ej. '{"metodo": "mgc"}'
+    --config JSON         cambia la configuracion por defecto, ej. '{"refinar": false}'
 
 Salidas en CARPETA:
     reconstruida.png      imagen reordenada, mismo tamano que la entrada (franjas en cero)

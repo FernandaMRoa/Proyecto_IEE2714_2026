@@ -6,14 +6,13 @@ uniones horizontales y verticales, respetando el anclaje.
 Etapas:
   1. Estimar d y extraer los parches (interleave.py).
 
-  2. Costos: disimilitudes D_h, D_v de todos los pares (compatibilidad.py), normalizadas como
+  2. Costos: disimilitudes MGC D_h, D_v de todos los pares (compatibilidad.py), normalizadas como
      (D + tau) / (2a mejor alternativa de ambas piezas + tau). Valen < 1 solo si las dos
      piezas se eligen mutuamente, lo que hace comparables piezas y direcciones.
 
   3. Armado por confianza en la grilla R x C: desde la pieza anclada, en cada
      paso se llena la celda libre con mayor confianza 1 - c1/c2 
      (c1, c2: costo medio de la 1a y 2a mejor pieza con los vecinos ya puestos). 
-     Se agregan soluciones de marco flotante desde otras semillas, a las que se impone el anclaje.
 
   4. Busqueda local (descenso en E): intercambio de pares de piezas y desplazamiento ciclico
      de bloques rectangulares.
@@ -23,7 +22,8 @@ Etapas:
 
   Se devuelve la solucion de menor energia.
 
-Sin anclaje (bonus): mismas etapas, solo con marco flotante y sin celda fija.
+Sin anclaje (bonus): no hay celda fija, asi que el armado parte desde varias semillas (piezas
+con mas "mejores amigos") en un marco flotante, y luego siguen las etapas 4 y 5.
 No se usa ningun solver ni optimizador externo.
 """
 
@@ -36,15 +36,14 @@ from .randomizador import armar_mosaico
 
 # configuracion automatica por defecto (no se ajusta por imagen)
 CONFIG_DEFECTO = {
-    'metodo': 'mgc+pred', # medida de disimilitud ('mgc', 'pred', 'ssd', 'mgc+pred')
+    'metodo': 'mgc', # medida de disimilitud ('mgc'; 'ssd' y 'pred' solo para comparar)
     'espacio': 'lab', # espacio de color de los descriptores
-    'peso_pred': 0.5, # peso del termino de prediccion en 'mgc+pred'
     'normalizacion': 'segundo', # 'segundo' (razon al 2do mejor), 'mediana' o 'ninguna'
     'tau': 0.5, # regularizacion de la normalizacion (fraccion de la mediana)
     'suavizado_aditivo': True, # (D + tau) / (2do + tau): cuando ~0 quedan neutros (= 1)
     'refinar': True, # busqueda local (intercambios + bloques)
     'segmentos': True, # re-ensamblado por segmentos (vecindad grande)
-    'semillas_extra': 6, # soluciones extra desde otras semillas (marco flotante)
+    'semillas_extra': 6, # semillas del marco flotante (solo en el modo sin anclaje)
     'max_iter_refinamiento': 50,
 }
 
@@ -91,16 +90,7 @@ def _normalizar(D, modo, tau_rel=0.5, suavizado_aditivo=True):
 
 def costos(parches, d, config):
     "Disimilitudes normalizadas Dn_h, Dn_v segun la configuracion"
-    met = config['metodo']
-
-    if met == 'mgc+pred':
-        a_h, a_v = disimilitudes(parches, d, 'mgc', config['espacio'])
-        b_h, b_v = disimilitudes(parches, d, 'pred', config['espacio'])
-        med = lambda D: np.median(D[np.isfinite(D)]) + 1e-12
-        D_h = a_h / med(a_h) + config['peso_pred'] * b_h / med(b_h)
-        D_v = a_v / med(a_v) + config['peso_pred'] * b_v / med(b_v)
-    else:
-        D_h, D_v = disimilitudes(parches, d, met, config['espacio'])
+    D_h, D_v = disimilitudes(parches, d, config['metodo'], config['espacio'])
     tau = config['tau']
     sa = config['suavizado_aditivo']
     return (_normalizar(D_h, config['normalizacion'], tau, sa),
@@ -407,7 +397,7 @@ def reensamblar_segmentos(grid, Dh, Dv, anclaje=None, n_segmentos=4, n_refinar=6
 
 
 # ----------------------------------------------------------------------------------------------
-# 5. Semillas para el marco flotante
+# 5. Semillas para el marco flotante (solo sin anclaje)
 
 def _semillas(Dh, Dv, n):
     """Piezas con mas 'mejores amigos' (i es la mejor opcion de j y j la de i, en la direccion correspondiente). 
@@ -421,7 +411,7 @@ def _semillas(Dh, Dv, n):
                 bb[i] += 1
                 bb[j] += 1
     orden = np.argsort(-bb, kind='stable')
-    return [int(k) for k in orden[:n]], bb
+    return [int(k) for k in orden[:n]]
 
 
 # ----------------------------------------------------------------------------------------------
@@ -460,23 +450,16 @@ def ensamblar(mosaico, R, C, anclaje=None, config=None, d=None):
     candidatos = []
 
     if anclaje is not None:
+        # con anclaje: un solo armado desde la pieza anclada en su celda (marco fijo)
         rs, cs, rt, ct = anclaje
         pieza_anc = (rs - 1) * C + (cs - 1)
         pos_anc = (rt - 1, ct - 1)
         candidatos.append(('anclaje', colocar_codicioso(Dh, Dv, R, C, {pos_anc: pieza_anc})))
-    semillas, bb = _semillas(Dh, Dv, cfg['semillas_extra'] if anclaje is not None
-                             else max(cfg['semillas_extra'], 1))
-    for s in semillas:
-        g = colocar_codicioso(Dh, Dv, R, C, {(0, 0): s}, flotante=True)
-        if anclaje is not None and g[pos_anc] != pieza_anc:
-            # la solucion flotante no respeta el anclaje: se refina libre y luego se fuerza el
-            # anclaje intercambiando la pieza anclada con la que ocupa su celda
-            if cfg['refinar']:
-                g, _ = refinar(g, Dh, Dv, [], cfg['max_iter_refinamiento'])
-            if g[pos_anc] != pieza_anc:
-                r_a, c_a = np.argwhere(g == pieza_anc)[0]
-                g[r_a, c_a], g[pos_anc] = g[pos_anc], pieza_anc
-        candidatos.append((f'flotante_{s}', g))
+    else:
+        # sin anclaje (bonus): un armado en marco flotante desde cada semilla
+        semillas = _semillas(Dh, Dv, max(cfg['semillas_extra'], 1))
+        for s in semillas:
+            candidatos.append((f'flotante_{s}', colocar_codicioso(Dh, Dv, R, C, {(0, 0): s}, flotante=True)))
     t['colocacion'] = time.perf_counter() - t2
 
     t3 = time.perf_counter()
@@ -505,6 +488,6 @@ def ensamblar(mosaico, R, C, anclaje=None, config=None, d=None):
             'solucion_elegida': nombre,
             'candidatos': [{'nombre': n, 'energia_inicial': e0, 'energia_final': e}
                            for e, n, _, e0 in resultados],
-            'geometria': geo, 'best_buddies_por_pieza': bb.tolist()}
+            'geometria': geo}
     
     return {'imagen': imagen, 'P': P, 'd': int(d), 'tiempos': t, 'diagnostico': diag}

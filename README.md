@@ -122,13 +122,12 @@ siempre con estos valores; `--config` es solo para experimentar.
 
 | Clave | Defecto | Significado |
 |---|---|---|
-| `metodo` | `"mgc+pred"` | medida: `mgc`, `pred`, `ssd` o `mgc+pred` |
-| `espacio` | `"lab"` | espacio de color de los bordes: `lab`, `rgb`, `gris` |
-| `peso_pred` | `0.5` | peso del término de predicción en `mgc+pred` |
+| `metodo` | `"mgc"` | medida: `mgc` (`ssd` y `pred` solo para comparar en los experimentos) |
+| `espacio` | `"lab"` | espacio de color de los bordes: `lab` o `rgb` |
 | `normalizacion` | `"segundo"` | `segundo` (razón a la 2ª mejor alternativa), `mediana`, `ninguna` |
 | `tau` | `0.5` | suavizado de la normalización (fracción de la mediana de las mejores uniones) |
 | `suavizado_aditivo` | `true` | usa (D+τ)/(D₂+τ): las piezas casi idénticas quedan neutras |
-| `semillas_extra` | `6` | soluciones adicionales desde otras semillas (marco flotante) |
+| `semillas_extra` | `6` | semillas del marco flotante; solo se usan en el modo sin anclaje |
 | `refinar` | `true` | búsqueda local (intercambios y desplazamientos de bloques) |
 | `segmentos` | `true` | re-ensamblado por segmentos (vecindad grande) |
 | `max_iter_refinamiento` | `50` | máximo de rondas de la búsqueda local |
@@ -137,10 +136,10 @@ Ejemplo (sin etapas de mejora):
 
 ```bash
 # Linux, Mac, Git Bash o PowerShell 7
-python ensamblar.py caso/mosaico.png --caso caso/caso.json --config '{"refinar": false, "segmentos": false, "semillas_extra": 0}'
+python ensamblar.py caso/mosaico.png --caso caso/caso.json --config '{"refinar": false, "segmentos": false}'
 
 # Windows PowerShell 5.1: las comillas internas se escapan con \"
-python ensamblar.py caso/mosaico.png --caso caso/caso.json --config '{\"refinar\": false, \"segmentos\": false, \"semillas_extra\": 0}'
+python ensamblar.py caso/mosaico.png --caso caso/caso.json --config '{\"refinar\": false, \"segmentos\": false}'
 ```
 
 ### Uso desde Python
@@ -243,16 +242,15 @@ Sirve como prueba rápida después de instalar. En la demostración en vivo se u
    de la imagen no engaña al criterio porque, tras desordenar, no aparece en la misma fila local
    de todas las piezas. Si ningún d > 0 es exactamente consistente (por ejemplo, un mosaico en
    JPEG), un modo tolerante usa el perfil de brillo medio por fila local.
-2. **Compatibilidad.** Solo se comparan los bordes, en CIE L\*a\*b\*. Se combina (i) la
-   distancia de Mahalanobis del gradiente (MGC): el salto que cruza la unión, dividido por
-   d + 1, se compara con la media y covarianza 3×3 del gradiente del borde, y (ii) una
-   predicción lineal a través de la unión con norma L_p, p = 0,3. Los costos se normalizan
-   respecto de la segunda mejor alternativa de ambas piezas.
+2. **Compatibilidad.** Solo se comparan los bordes, en CIE L\*a\*b\*, con la distancia de
+   Mahalanobis del gradiente (MGC): el salto que cruza la unión, dividido por d + 1, se compara
+   con la media y covarianza 3×3 del gradiente del borde, desde ambos lados. Los costos se
+   normalizan respecto de la segunda mejor alternativa de ambas piezas.
 3. **Ensamblaje.** Se minimiza la energía (suma de costos de todas las uniones): armado voraz
-   (greedy) por confianza desde el anclaje, más soluciones de marco flotante desde las piezas
-   con más "mejores amigos"; búsqueda local (intercambios y desplazamientos cíclicos de bloques)
-   y re-ensamblado por segmentos. Se elige la solución de menor energía.
-4. **Sin anclaje (bonus).** Las mismas etapas, solo con marco flotante y sin celda fija: la
+   (greedy) por confianza desde el anclaje, búsqueda local (intercambios y desplazamientos
+   cíclicos de bloques) y re-ensamblado por segmentos.
+4. **Sin anclaje (bonus).** Sin celda fija, el armado se hace en marco flotante desde varias
+   semillas (las piezas con más "mejores amigos") y se elige la solución de menor energía. La
    posición absoluta queda determinada porque la caja final debe medir exactamente R×C.
 
 ---
