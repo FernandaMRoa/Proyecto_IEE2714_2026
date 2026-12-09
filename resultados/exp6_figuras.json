@@ -1,0 +1,44 @@
+{
+  "ejemplo": {
+    "imagen": "u068",
+    "R": 6,
+    "C": 8,
+    "d": 3,
+    "d_est": 3,
+    "anclaje": [
+      2,
+      2,
+      1,
+      5
+    ],
+    "metricas": {
+      "A_pos": 1.0,
+      "A_adj": 1.0,
+      "perfecta": true,
+      "n_correctas": 48,
+      "N": 48,
+      "N_adj": 82
+    },
+    "tiempos": {
+      "interleave_y_extraccion": 0.01589119999698596,
+      "compatibilidad": 0.014076100000238512,
+      "colocacion": 0.0009515999990981072,
+      "refinamiento": 0.014130899995507207,
+      "total": 0.04613749999407446
+    }
+  },
+  "falla": {
+    "imagen": "s13",
+    "R": 8,
+    "C": 6,
+    "d": 5,
+    "metricas": {
+      "A_pos": 0.0625,
+      "A_adj": 0.524390243902439,
+      "perfecta": false,
+      "n_correctas": 3,
+      "N": 48,
+      "N_adj": 82
+    }
+  }
+}
