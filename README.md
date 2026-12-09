@@ -1,23 +1,19 @@
-# Proyecto Semestral IEE2714 (2° 2026) — Reconstrucción automática de mosaicos de parches
+# Proyecto IEE2714 (2° 2026) — Reconstrucción automática de mosaicos de parches
 
-Pontificia Universidad Católica de Chile — Fundamentos de Procesamiento de Imágenes
 
-Integrantes: José Gerónimo Nehuenmapu Alarcón Lipin · María Fernanda Muñoz Roa
+Integrantes: María Fernanda Muñoz Roa
 
-Toolbox en Python que reconstruye automáticamente una imagen RGB dividida en una grilla de
-R×C parches permutados y separados por franjas de ceros de ancho desconocido
-d ∈ {0, 1, 3, 5}. El ensamblador recibe solo la imagen, R, C y un anclaje. El interleave d se
-estima automáticamente y no hay parámetros que ajustar por imagen.
-
-> **Estado del repositorio.** Ya está todo el software: randomizador, estimación del
-> interleave, compatibilidad, ensamblador (con y sin anclaje), visualización, evaluación y demo.
-> Faltan los **scripts de experimentos** para generar tablas y figuras en el informe.
+Programa en Python que reconstruye automáticamente una imagen RGB que fue cortada en una grilla
+de R×C piezas, desordenada y con franjas negras entre las piezas, de ancho d ∈ {0, 1, 3, 5}
+desconocido. Para reconstruirla solo necesita la imagen desordenada, R, C y un anclaje (la
+posición correcta de una pieza). El ancho d se estima solo y no hay parámetros que ajustar para
+cada imagen.
 
 ---
 
 ## 1. Instalación y prueba rápida
 
-Requiere Python ≥ 3.10 (probado con 3.14).
+Requiere Python ≥ 3.10.
 
 ```bash
 git clone https://github.com/FernandaMRoa/Proyecto_IEE2714_2026.git
@@ -40,13 +36,17 @@ función de compatibilidad y el algoritmo de ensamblaje están implementados en 
 ## 2. Estructura
 
 ```
-├── ensamblar.py          PUNTO DE ENTRADA PRINCIPAL: reconstruye un mosaico
+├── ensamblar.py          punto de entrada pincipal: reconstruye un mosaico
 ├── randomizar.py         genera casos de prueba (mosaico + ground truth)
 ├── evaluar.py            evaluación con ground truth (A_pos, A_adj)
 ├── visualizar.py         rellena las franjas para ver la imagen continua
 ├── demo.py               flujo completo de ejemplo
 ├── requirements.txt
 ├── imagenes/             imágenes de ejemplo (coffee.png, rocket.png)
+├── datos/                descargar_datos.py (las imágenes descargadas no se suben)
+├── experimentos/         scripts que generan las tablas y figuras del informe
+├── resultados/           números de cada experimento (.json)
+├── figuras/              figuras de cada experimento (.png)
 └── mosaico/              paquete con toda la lógica
     ├── geometria.py      convención de crop/interleave, validación de rangos, índices
     ├── imagenes.py       lectura/escritura como RGB uint8
@@ -230,6 +230,44 @@ Sirve como prueba rápida después de instalar. En la demostración en vivo se u
 
 ---
 
+## 9. Reproducir las tablas y figuras del informe
+
+Todos los números, tablas y figuras del informe final se generan con los scripts de
+`experimentos/`. Primero se descargan las imágenes (Urban100, BSD100, Set14 y un panorama
+cúbico, unos 165 MB):
+
+```bash
+python datos/descargar_datos.py
+```
+
+Luego se corren los experimentos en este orden (`exp6` usa los resultados de `exp4`):
+
+```bash
+python experimentos/exp1_interleave.py
+python experimentos/exp2_compatibilidad.py
+python experimentos/exp4_benchmark.py
+python experimentos/exp4_benchmark.py desarrollo
+python experimentos/exp3_ablacion.py
+python experimentos/exp5_visualizacion.py
+python experimentos/exp6_figuras.py
+python experimentos/resumen_informe.py
+```
+
+| Script | Qué mide | Salidas | En el informe |
+|---|---|---|---|
+| `exp1_interleave.py` | estimación de d, también con contenido negro, casos no identificables y JPEG | `resultados/exp1_interleave.json`, `figuras/exp1_ejemplo_adversarial.png` | Fig. 2 y resultados de interleave |
+| `exp2_compatibilidad.py` | exactitud del mejor vecino de la MGC (RGB y Lab) según d | `resultados/exp2_compatibilidad.json`, `figuras/exp2_compatibilidad.png` | Fig. 3a |
+| `exp4_benchmark.py` | benchmark con y sin anclaje (prueba o desarrollo), tiempos y memoria | `resultados/exp4_benchmark_prueba.json`, `resultados/exp4_benchmark_desarrollo.json`, `figuras/exp4_tiempos.png` | Tabla 1, eficiencia |
+| `exp3_ablacion.py` | aporte de cada etapa del ensamblador y tipo de falla | `resultados/exp3_ablacion.json` | Tabla 2 |
+| `exp5_visualizacion.py` | error del relleno lineal/bilineal frente al contenido perdido | `resultados/exp5_visualizacion.json`, `figuras/exp5_visualizacion.png` | resultados de visualización |
+| `exp6_figuras.py` | ejemplo completo y caso de falla | `resultados/exp6_figuras.json`, `figuras/exp6_ejemplo.png`, `figuras/exp6_falla.png` | Fig. 1 y Fig. 3b |
+| `resumen_informe.py` | imprime todos los números del informe a partir de `resultados/` | — | texto y tablas |
+
+Cada script tarda entre 1 y 3 minutos. Las semillas son fijas, así que las exactitudes salen
+iguales en cualquier computador; los tiempos y la memoria dependen del equipo. En Windows, la
+memoria se mide solo si está instalado `psutil` (`pip install psutil`).
+
+---
 
 ## 10. Resumen del método
 
@@ -263,3 +301,15 @@ Sirve como prueba rápida después de instalar. En la demostración en vivo se u
   exactitud porque la compresión contamina los bordes. Se recomienda PNG o TIF.
 
 ---
+
+## 12. Uso de IA
+
+Los scripts de `experimentos/` y `datos/descargar_datos.py` fueron generados con un asistente de
+IA (Claude) para automatizar las pruebas del informe. Estos scripts crean los casos de prueba,
+corren el ensamblador sobre cientos de mosaicos y guardan los resultados y las figuras.
+
+Antes de usarlos revisé qué casos genera y qué mide cada script. Luego los ejecuté todos y
+verifiqué que sus resultados.
+
+En el resto del código, la IA se usó como apoyo para discutir alternativas de diseño y para
+proponer y depurar partes del código, tal como se declara en el informe.
