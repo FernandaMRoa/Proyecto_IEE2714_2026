@@ -3,7 +3,7 @@
 
 Integrantes: María Fernanda Muñoz Roa
 
-Programa en Python que reconstruye automáticamente una imagen RGB que fue cortada en una grilla
+Programa en python que reconstruye automáticamente una imagen RGB que fue cortada en una grilla
 de R×C piezas, desordenada y con franjas negras entre las piezas, de ancho d ∈ {0, 1, 3, 5}
 desconocido. Para reconstruirla solo necesita la imagen desordenada, R, C y un anclaje (la
 posición correcta de una pieza). El ancho d se estima solo y no hay parámetros que ajustar para
@@ -23,10 +23,10 @@ python demo.py
 ```
 
 `demo.py` desordena `imagenes/coffee.png`, la reconstruye y la evalúa. Si todo está bien, al
-final aparece `"A_pos": 1.0`.
+final debiera aparecer `"A_pos": 1.0`.
 
 Dependencias: `numpy`, `scipy`, `scikit-image` y `matplotlib`. No se usa machine learning,
-descriptores externos ni solvers externos de ensamblaje u optimización: el descriptor, la
+descriptores externos ni solvers externos de ensamblaje u optimización. El descriptor, la
 función de compatibilidad y el algoritmo de ensamblaje están implementados en `mosaico/`.
 
 **Todos los comandos se ejecutan desde la carpeta raíz del repositorio.**
@@ -88,7 +88,7 @@ python ensamblar.py MOSAICO R C RS CS RT CT --salida CARPETA
 
 | Entrada | Descripción |
 |---|---|
-| `MOSAICO` | imagen desordenada, RGB de 8 bits. Usar PNG o TIF (con JPEG las franjas dejan de ser cero exacto) |
+| `MOSAICO` | imagen desordenada, RGB de 8 bits. |
 | `R C` | filas y columnas de la grilla |
 | `RS CS RT CT` | anclaje: la pieza de la celda (RS, CS) del mosaico va en la celda (RT, CT) de la imagen correcta |
 
@@ -118,7 +118,7 @@ python ensamblar.py MOSAICO R C RS CS RT CT --salida CARPETA
 ### Configuración (`--config`)
 
 Valores por defecto (`CONFIG_DEFECTO` en `mosaico/ensamblador.py`). El benchmark se corre
-siempre con estos valores; `--config` es solo para experimentar.
+siempre con estos valores. `--config` es solo para experimentar.
 
 | Clave | Defecto | Significado |
 |---|---|---|
@@ -135,26 +135,9 @@ siempre con estos valores; `--config` es solo para experimentar.
 Ejemplo (sin etapas de mejora):
 
 ```bash
-# Linux, Mac, Git Bash o PowerShell 7
-python ensamblar.py caso/mosaico.png --caso caso/caso.json --config '{"refinar": false, "segmentos": false}'
 
-# Windows PowerShell 5.1: las comillas internas se escapan con \"
 python ensamblar.py caso/mosaico.png --caso caso/caso.json --config '{\"refinar\": false, \"segmentos\": false}'
 ```
-
-### Uso desde Python
-
-```python
-from mosaico.imagenes import leer_rgb
-from mosaico.ensamblador import ensamblar
-
-res = ensamblar(leer_rgb('caso/mosaico.png'), R=5, C=7, anclaje=(4, 6, 3, 4))
-res['imagen'], res['P'], res['d'], res['tiempos'], res['diagnostico']
-
-res_bonus = ensamblar(leer_rgb('caso/mosaico.png'), 5, 7, anclaje=None)   # sin anclaje
-```
-
----
 
 ## 5. Randomizador (`randomizar.py`)
 
@@ -166,14 +149,14 @@ Hace el crop centrado de R·⌊H₀/R⌋ × C·⌊W₀/C⌋, corta los R·C parc
 (⌊H₀/R⌋ − d) × (⌊W₀/C⌋ − d), los pone en celdas de ceros (q = ⌊d/2⌋ ceros antes del parche y
 q + 1 después), los desordena y sortea un anclaje. Con la misma semilla se obtiene exactamente
 el mismo caso. Rechaza las configuraciones fuera del rango oficial (R o C fuera de 4..9,
-parches fuera de 64..512 px, d ∉ {0, 1, 3, 5}); `--no-estricto` desactiva esa validación para
+parches fuera de 64..512 px, d ∉ {0, 1, 3, 5}). `--no-estricto` desactiva esa validación para
 pruebas.
 
 | Archivo | Contenido | ¿Lo ve el ensamblador? |
 |---|---|---|
 | `mosaico.png` | mosaico desordenado | sí |
 | `caso.json` | R, C y anclaje (1-based) | sí |
-| `gt/gt.json` | P_GT, d, semilla, geometría y crop | **no** (solo `evaluar.py`) |
+| `gt/gt.json` | P_GT, d, semilla, geometría y crop | no (solo `evaluar.py`) |
 | `gt/referencia.png` | imagen correcta con franjas en cero | no |
 
 `P_GT` usa la misma convención que la salida P del ensamblador: `P_GT[r, c]` es el índice k de
@@ -225,8 +208,7 @@ python demo.py imagenes/rocket.png 5 6 5 3      # IMAGEN R C D SEMILLA
 ```
 
 Ejecuta randomizar → ensamblar (con visualización) → evaluar y guarda todo en `demo/`.
-Sirve como prueba rápida después de instalar. En la demostración en vivo se usa directamente
-`ensamblar.py` con el mosaico entregado.
+Sirve como prueba rápida después de instalar.
 
 ---
 
@@ -240,7 +222,7 @@ cúbico, unos 165 MB):
 python datos/descargar_datos.py
 ```
 
-Luego se corren los experimentos en este orden (`exp6` usa los resultados de `exp4`):
+Luego se corren los experimentos en este orden:
 
 ```bash
 python experimentos/exp1_interleave.py
@@ -254,7 +236,7 @@ python experimentos/resumen_informe.py
 
 | Script | Qué mide | Salidas | En el informe |
 |---|---|---|---|
-| `exp1_interleave.py` | estimación de d, también con contenido negro, casos no identificables y JPEG | `resultados/exp1_interleave.json`, `figuras/exp1_ejemplo_adversarial.png` | Fig. 2 y resultados de interleave |
+| `exp1_interleave.py` | estimación de d, también con contenido negro, casos no identificables | `resultados/exp1_interleave.json`, `figuras/exp1_ejemplo_adversarial.png` | Fig. 2 y resultados de interleave |
 | `exp2_compatibilidad.py` | exactitud del mejor vecino de la MGC (RGB y Lab) según d | `resultados/exp2_compatibilidad.json`, `figuras/exp2_compatibilidad.png` | Fig. 3a |
 | `exp4_benchmark.py` | benchmark con y sin anclaje, tiempos y memoria | `resultados/exp4_benchmark_prueba.json` | Tabla 1, eficiencia |
 | `exp3_ablacion.py` | aporte de cada etapa del ensamblador y tipo de falla | `resultados/exp3_ablacion.json` | Tabla 2 |
@@ -262,9 +244,6 @@ python experimentos/resumen_informe.py
 | `exp6_figuras.py` | ejemplo completo y caso de falla | `resultados/exp6_figuras.json`, `figuras/exp6_ejemplo.png`, `figuras/exp6_falla.png` | Fig. 1 y Fig. 3b |
 | `resumen_informe.py` | imprime todos los números del informe a partir de `resultados/` | — | texto y tablas |
 
-Cada script tarda entre 1 y 3 minutos. Las semillas son fijas, así que las exactitudes salen
-iguales en cualquier computador; los tiempos y la memoria dependen del equipo. En Windows, la
-memoria se mide solo si está instalado `psutil` (`pip install psutil`).
 
 ---
 
@@ -272,10 +251,9 @@ memoria se mide solo si está instalado `psutil` (`pip install psutil`).
 
 1. **Interleave.** Con R y C conocidos, cada candidato d predice exactamente qué filas y
    columnas locales de cada celda son separación. Se elige el mayor d cuyas franjas son cero en
-   *todas* las celdas y en ambas direcciones (los candidatos están anidados). El contenido negro
+   todas las celdas y en ambas direcciones (los candidatos están anidados). El contenido negro
    de la imagen no engaña al criterio porque, tras desordenar, no aparece en la misma fila local
-   de todas las piezas. Si ningún d > 0 es exactamente consistente (por ejemplo, un mosaico en
-   JPEG), un modo tolerante usa el perfil de brillo medio por fila local.
+   de todas las piezas. Si ningún d > 0 es exactamente consistente, un modo tolerante usa el perfil de brillo medio por fila local.
 2. **Compatibilidad.** Solo se comparan los bordes, en CIE L\*a\*b\*, con la distancia de
    Mahalanobis del gradiente (MGC): el salto que cruza la unión, dividido por d + 1, se compara
    con la media y covarianza 3×3 del gradiente del borde, desde ambos lados. Los costos se
@@ -292,12 +270,10 @@ memoria se mide solo si está instalado `psutil` (`pip install psutil`).
 ## 11. Limitaciones conocidas
 
 - Texturas muy repetitivas (fachadas, rejas), simetrías y regiones uniformes generan piezas
-  casi intercambiables; ahí la medida puede preferir un orden incorrecto.
-- Si **todas** las piezas tuvieran su primera y última fila/columna exactamente en cero, el
+  casi intercambiables. Ahí la medida puede preferir un orden incorrecto.
+- Si todas las piezas tuvieran su primera y última fila/columna exactamente en cero, el
   mosaico sería idéntico píxel a píxel al de un d mayor (caso no identificable). El estimador
   devuelve el mayor d consistente.
-- Con mosaicos guardados en JPEG el modo tolerante estima bien d, pero el ensamblaje pierde
-  exactitud porque la compresión contamina los bordes. Se recomienda PNG o TIF.
 
 ---
 
