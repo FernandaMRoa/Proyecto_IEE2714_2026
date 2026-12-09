@@ -4,12 +4,11 @@
 # real. Se usa el orden verdadero (para aislar la interpolacion del ensamblaje) y se mide el RMSE
 # solo en las franjas INTERNAS (el borde externo es replicacion).
 #
-# Salidas: resultados/exp5_visualizacion.json, figuras/exp5_visualizacion.png
+# Salidas: resultados/exp5_visualizacion.json
 
 import time
 import numpy as np
-from matplotlib import pyplot as plt
-from comun import imagenes, cargar, configs_validas, guardar_fig, guardar_json
+from comun import imagenes, cargar, configs_validas, guardar_json
 from mosaico.randomizador import referencia, crop_centrado
 from mosaico.geometria import geometria
 from mosaico.visualizacion import rellenar_separaciones, mascara_valida_1d
@@ -50,22 +49,3 @@ res = {'rmse_franjas_internas': {'lineal': {d: float(np.mean(v)) for d, v in err
 print('metodo    ' + '  '.join(f'd={d}' for d in DS) + '   (RMSE en niveles de gris 0-255)')
 print('lineal    ' + '  '.join(f'{res["rmse_franjas_internas"]["lineal"][d]:.2f}' for d in DS))
 guardar_json(res, 'exp5_visualizacion.json')
-
-# figura: zoom a un cruce de franjas con d = 5
-nombre, ruta, cara = lista[0]
-img = cargar(ruta, cara)
-R, C, d = 5, 7, 5
-geo = geometria(*img.shape[:2], R, C, d)
-ref = referencia(img, R, C, d)
-verdad, _ = crop_centrado(img, geo['H'], geo['W'])
-y0, x0 = 2 * geo['s_h'] - 30, 3 * geo['s_w'] - 30
-L = 60
-fig, ax = plt.subplots(1, 3, figsize=(7.2, 2.6))
-paneles = [('franjas en cero', ref), ('lineal + bilineal', rellenar_separaciones(ref, R, C, d)),
-           ('original', verdad)]
-for a, (tit, im) in zip(ax, paneles):
-    a.imshow(im[y0:y0 + L, x0:x0 + L], interpolation='nearest')
-    a.set_title(tit, fontsize=9)
-    a.axis('off')
-plt.subplots_adjust(wspace=0.05, hspace=0.15)
-guardar_fig(fig, 'exp5_visualizacion.png')

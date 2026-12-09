@@ -1,7 +1,7 @@
 ##################### Resumen de los numeros del informe final #####################
 # Lee los resultados de los experimentos (carpeta resultados/) e imprime todos los numeros que
 # aparecen en el texto, las tablas y las leyendas del informe final.
-# Hay que correr antes exp1 a exp6 (y exp4 desarrollo si se quiere comparar con desarrollo).
+# Hay que correr antes exp1 a exp6.
 #
 # Uso (desde la raiz del repositorio):  python experimentos/resumen_informe.py
 
@@ -93,11 +93,6 @@ if r:
         print('  memoria maxima = no medida (en Windows: pip install psutil y volver a correr exp4)')
     else:
         print(f'  memoria maxima = {mem:.0f} MB')
-
-r = cargar_json('exp4_benchmark_desarrollo.json')
-if r:
-    v = r['resumen']['anclaje']['total']
-    print(f'  desarrollo (con anclaje): A_pos={v["A_pos"]:.3f}  exito={100 * v["perfectas"]:.1f} %')
 
 # ---------------------------------------------------------------- Parte 2: ablacion (exp3)
 print('\n=== Ablacion (exp3): Tabla 2 ===')

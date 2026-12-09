@@ -246,7 +246,6 @@ Luego se corren los experimentos en este orden (`exp6` usa los resultados de `ex
 python experimentos/exp1_interleave.py
 python experimentos/exp2_compatibilidad.py
 python experimentos/exp4_benchmark.py
-python experimentos/exp4_benchmark.py desarrollo
 python experimentos/exp3_ablacion.py
 python experimentos/exp5_visualizacion.py
 python experimentos/exp6_figuras.py
@@ -257,9 +256,9 @@ python experimentos/resumen_informe.py
 |---|---|---|---|
 | `exp1_interleave.py` | estimación de d, también con contenido negro, casos no identificables y JPEG | `resultados/exp1_interleave.json`, `figuras/exp1_ejemplo_adversarial.png` | Fig. 2 y resultados de interleave |
 | `exp2_compatibilidad.py` | exactitud del mejor vecino de la MGC (RGB y Lab) según d | `resultados/exp2_compatibilidad.json`, `figuras/exp2_compatibilidad.png` | Fig. 3a |
-| `exp4_benchmark.py` | benchmark con y sin anclaje (prueba o desarrollo), tiempos y memoria | `resultados/exp4_benchmark_prueba.json`, `resultados/exp4_benchmark_desarrollo.json`, `figuras/exp4_tiempos.png` | Tabla 1, eficiencia |
+| `exp4_benchmark.py` | benchmark con y sin anclaje, tiempos y memoria | `resultados/exp4_benchmark_prueba.json` | Tabla 1, eficiencia |
 | `exp3_ablacion.py` | aporte de cada etapa del ensamblador y tipo de falla | `resultados/exp3_ablacion.json` | Tabla 2 |
-| `exp5_visualizacion.py` | error del relleno lineal/bilineal frente al contenido perdido | `resultados/exp5_visualizacion.json`, `figuras/exp5_visualizacion.png` | resultados de visualización |
+| `exp5_visualizacion.py` | error del relleno lineal/bilineal frente al contenido perdido | `resultados/exp5_visualizacion.json` | resultados de visualización |
 | `exp6_figuras.py` | ejemplo completo y caso de falla | `resultados/exp6_figuras.json`, `figuras/exp6_ejemplo.png`, `figuras/exp6_falla.png` | Fig. 1 y Fig. 3b |
 | `resumen_informe.py` | imprime todos los números del informe a partir de `resultados/` | — | texto y tablas |
 
@@ -309,7 +308,7 @@ IA (Claude) para automatizar las pruebas del informe. Estos scripts crean los ca
 corren el ensamblador sobre cientos de mosaicos y guardan los resultados y las figuras.
 
 Antes de usarlos revisé qué casos genera y qué mide cada script. Luego los ejecuté todos y
-verifiqué que sus resultados.
+verifiqué que sus resultados coinciden con los reportados en el informe.
 
 En el resto del código, la IA se usó como apoyo para discutir alternativas de diseño y para
 proponer y depurar partes del código, tal como se declara en el informe.

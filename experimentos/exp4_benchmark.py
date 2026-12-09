@@ -5,23 +5,19 @@
 # y el anclaje (el d se estima). Luego se evalua con el ground truth.
 # Tambien se ejecuta el modo sin anclaje (bonus) sobre los mismos casos.
 #
-#   python exp4_benchmark.py            (conjunto de prueba)
-#   python exp4_benchmark.py desarrollo (conjunto de desarrollo, el que se uso para ajustar)
-#
-# Salidas: resultados/exp4_benchmark_<conjunto>.json, figuras/exp4_*.png
+# Salidas: resultados/exp4_benchmark_prueba.json
 
 import sys
 import time
 import numpy as np
 from multiprocessing import Pool
-from matplotlib import pyplot as plt
-from comun import imagenes, cargar, configs_validas, guardar_fig, guardar_json
+from comun import imagenes, cargar, configs_validas, guardar_json
 from mosaico.randomizador import generar_caso
 from mosaico.ensamblador import ensamblar
 from mosaico.evaluacion import metricas
 
-CONJUNTO = sys.argv[1] if len(sys.argv) > 1 else 'prueba'
-SEMILLA = 3 if CONJUNTO == 'prueba' else 13
+CONJUNTO = 'prueba'          # imagenes nunca usadas para ajustar
+SEMILLA = 3
 DS = (0, 1, 3, 5)
 CASOS_POR_IMAGEN_Y_D = 1
 MODOS = ('anclaje', 'sin_anclaje')
@@ -116,18 +112,3 @@ if __name__ == '__main__':
     mems = [f['mem_max_MB'] for f in filas if f['mem_max_MB'] is not None]
     resumen['mem_max_MB'] = float(max(mems)) if mems else None
     guardar_json({'resumen': resumen, 'casos': filas}, f'exp4_benchmark_{CONJUNTO}.json')
-
-    if CONJUNTO == 'prueba':
-        # tiempo vs numero de piezas
-        fig, ax = plt.subplots(figsize=(5.2, 3.2))
-        for modo, est in (('anclaje', dict(color='k', marker='o', ls='')),
-                          ('sin_anclaje', dict(color='tab:orange', marker='^', ls='', mfc='none'))):
-            fm = [f for f in filas if f['modo'] == modo]
-            ax.plot([f['N'] + (0.4 if modo != 'anclaje' else 0) for f in fm], [f['tiempo'] for f in fm],
-                    ms=3.5, alpha=0.6, label=modo.replace('_', ' '), **est)
-        ax.set_xlabel('numero de piezas R·C')
-        ax.set_ylabel('tiempo total [s]')
-        ax.set_yscale('log')
-        ax.grid(alpha=0.3)
-        ax.legend(fontsize=8)
-        guardar_fig(fig, 'exp4_tiempos.png')
