@@ -53,7 +53,7 @@ función de compatibilidad y el algoritmo de ensamblaje están implementados en 
     ├── randomizador.py   cortar, armar y desordenar mosaicos, ground truth
     ├── evaluacion.py     métricas A_pos y A_adj
     ├── interleave.py     estimación automática de d y extracción de parches
-    ├── compatibilidad.py descriptores de borde y medidas SSD, predicción y MGC
+    ├── compatibilidad.py descriptores de borde y medida MGC
     ├── visualizacion.py  relleno de franjas: lineal/bilineal, Hermite cúbico, Laplace
     └── ensamblador.py    normalización, armado voraz, búsqueda local, segmentos, bonus
 ```
@@ -122,7 +122,7 @@ siempre con estos valores; `--config` es solo para experimentar.
 
 | Clave | Defecto | Significado |
 |---|---|---|
-| `metodo` | `"mgc"` | medida: `mgc` (`ssd` y `pred` solo para comparar en los experimentos) |
+| `metodo` | `"mgc"` | medida de compatibilidad: `mgc` (Mahalanobis del gradiente) |
 | `espacio` | `"lab"` | espacio de color de los bordes: `lab` o `rgb` |
 | `normalizacion` | `"segundo"` | `segundo` (razón a la 2ª mejor alternativa), `mediana`, `ninguna` |
 | `tau` | `0.5` | suavizado de la normalización (fracción de la mediana de las mejores uniones) |

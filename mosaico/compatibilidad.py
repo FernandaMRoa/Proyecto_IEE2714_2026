@@ -1,4 +1,4 @@
-"""Descriptores de borde y medidas de (di)similitud entre parches (seccion 3).
+"""Descriptores de borde y medida de (di)similitud entre parches (seccion 3).
 
 Notacion: para una union horizontal i -> j (j a la derecha de i) se comparan:
     A1 = ultima columna de i,   A2 = penultima columna de i
@@ -8,15 +8,12 @@ Las uniones verticales (j debajo de i) se reducen al mismo caso transponiendo lo
 Entre A1 y B1 hay g = d + 1 pasos de pixel (d pixeles de separacion perdidos), por lo que toda
 diferencia a traves de la union se divide por g para expresarla por pixel.
 
-Medidas implementadas (todas devuelven D[i, j] >= 0, menor = mas compatible):
-  'mgc'  : compatibilidad Mahalanobis del gradiente (la que usa el ensamblador). El gradiente
-           normal al borde de i (A1 - A2) define una distribucion (media y covarianza 3x3 entre
-           canales). El gradiente que cruza la union, (B1 - A1)/g, deberia ser una muestra de esa
-           distribucion. Se suma la distancia de Mahalanobis evaluada desde ambos lados.
-  'ssd'  : diferencia cuadratica media entre A1 y B1 (solo como referencia en los experimentos).
-  'pred' : prediccion lineal a traves de la union (extrapolacion con la derivada del borde) y
-           norma Lp con p < 1, simetrica (solo como referencia en los experimentos).
-Todas se normalizan por el largo del borde para que uniones horizontales y verticales (parches
+Medida implementada (devuelve D[i, j] >= 0, menor = mas compatible):
+  'mgc'  : compatibilidad Mahalanobis del gradiente. El gradiente normal al borde de i (A1 - A2)
+           define una distribucion (media y covarianza 3x3 entre canales). El gradiente que cruza
+           la union, (B1 - A1)/g, deberia ser una muestra de esa distribucion. Se suma la distancia
+           de Mahalanobis evaluada desde ambos lados.
+Se normaliza por el largo del borde para que uniones horizontales y verticales (parches
 rectangulares) sean comparables.
 """
 
@@ -61,34 +58,6 @@ def bordes(X, prof=2):
 # EB: bordes del parche j (lado que mira a i) 
 # ambos (N, L, K, ch) ordenados desde el borde hacia adentro.
 
-def _ssd(EA, EB, g):
-    N, L = EA.shape[:2]
-    a, b = EA[:, :, 0].reshape(N, -1), EB[:, :, 0].reshape(N, -1)
-    D = (a ** 2).sum(1)[:, None] + (b ** 2).sum(1)[None, :] - 2 * a @ b.T
-    return np.maximum(D, 0) / L
-
-
-def _pred(EA, EB, g, p=0.3, bloque=16):
-    """Prediccion lineal: 
-    b^ = A1 + g (A1 - A2) predice B1 
-    a^ = B1 + g (B1 - B2) predice A1
-
-    D = mean |B1 - b^|^p + mean |A1 - a^|^p (p < 1)."""
-
-    N, L = EA.shape[:2]
-    A1, A2, B1, B2 = EA[:, :, 0], EA[:, :, 1], EB[:, :, 0], EB[:, :, 1]
-
-    pb = A1 + g * (A1 - A2) # prediccion de la columna de j desde i
-    pa = B1 + g * (B1 - B2) # prediccion de la columna de i desde j
-    D = np.empty((N, N))
-    for i0 in range(0, N, bloque): # por bloques 
-        i1 = min(N, i0 + bloque)
-        r1 = np.abs(B1[None, :] - pb[i0:i1, None]) ** p # (b, N, L, ch)
-        r2 = np.abs(A1[i0:i1, None] - pa[None, :]) ** p
-        D[i0:i1] = (r1.sum(axis=(2, 3)) + r2.sum(axis=(2, 3))) / L
-    return D
-
-
 def _mgc_un_lado(EA, EB, g, lam):
     """Termino de Mahalanobis visto desde el borde de i (para todos los pares i, j a la vez):
 
@@ -127,7 +96,7 @@ def _mgc(EA, EB, g, lam=1.0):
     return (D_i + D_j) / L
 
 
-METODOS = {'mgc': _mgc, 'ssd': _ssd, 'pred': _pred}
+METODOS = {'mgc': _mgc}
 
 
 def disimilitudes(parches, d, metodo='mgc', espacio='lab', **kw):

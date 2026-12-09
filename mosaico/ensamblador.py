@@ -36,7 +36,7 @@ from .randomizador import armar_mosaico
 
 # configuracion automatica por defecto (no se ajusta por imagen)
 CONFIG_DEFECTO = {
-    'metodo': 'mgc', # medida de disimilitud ('mgc'; 'ssd' y 'pred' solo para comparar)
+    'metodo': 'mgc', # medida de disimilitud (compatibilidad Mahalanobis del gradiente)
     'espacio': 'lab', # espacio de color de los descriptores
     'normalizacion': 'segundo', # 'segundo' (razon al 2do mejor), 'mediana' o 'ninguna'
     'tau': 0.5, # regularizacion de la normalizacion (fraccion de la mediana)
