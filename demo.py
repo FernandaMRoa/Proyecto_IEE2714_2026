@@ -28,5 +28,5 @@ def correr(args):
 
 
 correr([py, 'randomizar.py', img, R, C, d, sem, '--salida', 'demo'])
-correr([py, 'ensamblar.py', 'demo/mosaico.png', '--caso', 'demo/caso.json', '--salida', 'demo/salida', '--visualizar', 'armonico'])
+correr([py, 'ensamblar.py', 'demo/mosaico.png', '--caso', 'demo/caso.json', '--salida', 'demo/salida', '--visualizar'])
 correr([py, 'evaluar.py', 'demo/salida/resultado.json', 'demo/gt/gt.json'])

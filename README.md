@@ -54,7 +54,7 @@ función de compatibilidad y el algoritmo de ensamblaje están implementados en 
     ├── evaluacion.py     métricas A_pos y A_adj
     ├── interleave.py     estimación automática de d y extracción de parches
     ├── compatibilidad.py descriptores de borde y medida MGC
-    ├── visualizacion.py  relleno de franjas: lineal/bilineal, Hermite cúbico, Laplace
+    ├── visualizacion.py  relleno de franjas: lineal en las franjas, bilineal en los cruces
     └── ensamblador.py    normalización, armado voraz, búsqueda local, segmentos, bonus
 ```
 
@@ -67,7 +67,7 @@ función de compatibilidad y el algoritmo de ensamblaje están implementados en 
 python randomizar.py imagenes/coffee.png 5 7 3 0 --salida caso
 
 # 2. Reconstruirlo: solo mosaico, R, C y anclaje (el anclaje lo imprime el paso 1)
-python ensamblar.py caso/mosaico.png 5 7 4 6 3 4 --salida salida --visualizar armonico
+python ensamblar.py caso/mosaico.png 5 7 4 6 3 4 --salida salida --visualizar
 
 # 3. Evaluarlo con el ground truth (solo después de ensamblar)
 python evaluar.py salida/resultado.json caso/gt/gt.json
@@ -103,7 +103,7 @@ python ensamblar.py MOSAICO R C RS CS RT CT --salida CARPETA
 | `--salida CARPETA` | `salida` | carpeta de resultados |
 | `--caso caso.json` | — | toma R, C y el anclaje del archivo público del randomizador |
 | `--sin-anclaje` | — | **modo bonus**: reconstruye sin usar el anclaje |
-| `--visualizar METODO` | — | guarda también la imagen con las franjas rellenadas (`lineal`, `cubico`, `armonico`) |
+| `--visualizar` | — | guarda también la imagen con las franjas rellenadas (lineal y bilineal) |
 | `--config JSON` | ver tabla | cambia la configuración por defecto del ensamblador |
 
 ### Salidas (en `CARPETA/`)
@@ -203,18 +203,15 @@ Muestra las métricas y las guarda en `evaluacion.json`, junto a `RESULTADO`.
 ## 7. Visualización (`visualizar.py`)
 
 ```bash
-python visualizar.py RECONSTRUIDA R C [--d D] [--metodo METODO] [--salida ARCHIVO]
-python visualizar.py salida/reconstruida.png 5 7 --metodo armonico --salida salida/vis.png
+python visualizar.py RECONSTRUIDA R C [--d D] [--salida ARCHIVO]
+python visualizar.py salida/reconstruida.png 5 7 --salida salida/vis.png
 ```
 
 Rellena las franjas solo para visualizar (la evaluación es sobre el orden de los parches). Si no
 se da `--d`, se estima igual que en el ensamblador.
 
-| Método | Descripción |
-|---|---|
-| `lineal` (defecto) | lineal entre bordes en las franjas y bilineal en los cruces (mínimo pedido) |
-| `cubico` | Hermite cúbico, transición continua en pendiente; el mejor con d = 1 |
-| `armonico` | ecuación de Laplace en las franjas; el mejor con d ≥ 3 |
+Las franjas se rellenan con interpolación lineal entre los bordes de los parches y bilineal en los
+cruces (el mínimo pedido en el enunciado).
 
 El borde externo de la imagen se rellena repitiendo el valor del borde.
 
@@ -227,7 +224,7 @@ python demo.py                                  # coffee.png, 5x7, d = 3, semill
 python demo.py imagenes/rocket.png 5 6 5 3      # IMAGEN R C D SEMILLA
 ```
 
-Ejecuta randomizar → ensamblar (con visualización armónica) → evaluar y guarda todo en `demo/`.
+Ejecuta randomizar → ensamblar (con visualización) → evaluar y guarda todo en `demo/`.
 Sirve como prueba rápida después de instalar. En la demostración en vivo se usa directamente
 `ensamblar.py` con el mosaico entregado.
 

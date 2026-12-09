@@ -19,7 +19,7 @@ Ejemplo:
 Opciones:
     --caso caso.json      toma R, C y el anclaje del archivo publico del randomizador
     --sin-anclaje         modo bonus: no usa el anclaje (RS CS RT CT se pueden omitir)
-    --visualizar METODO   guarda ademas la imagen con las franjas rellenadas (lineal, cubico o armonico)
+    --visualizar          guarda ademas la imagen con las franjas rellenadas (lineal y bilineal)
     --config JSON         cambia la configuracion por defecto, ej. '{"refinar": false}'
 
 Salidas en CARPETA:
@@ -59,7 +59,7 @@ def main():
     ap.add_argument('--caso', help='caso.json con R, C y anclaje')
     ap.add_argument('--sin-anclaje', action='store_true', help='modo bonus sin anclaje')
     ap.add_argument('--salida', default='salida')
-    ap.add_argument('--visualizar', choices=['lineal', 'cubico', 'armonico'])
+    ap.add_argument('--visualizar', action='store_true', help='guarda la imagen con las franjas rellenadas')
     ap.add_argument('--config', help='JSON con opciones del ensamblador')
     a = ap.parse_args()
 
@@ -91,7 +91,7 @@ def main():
     np.savetxt(os.path.join(a.salida, 'P_estimada.txt'), res['P'], fmt='%d')
     if a.visualizar:
         t1 = time.perf_counter()
-        vis = rellenar_separaciones(res['imagen'], R, C, res['d'], a.visualizar)
+        vis = rellenar_separaciones(res['imagen'], R, C, res['d'])
         res['tiempos']['visualizacion'] = time.perf_counter() - t1
         guardar_rgb(os.path.join(a.salida, 'visualizacion.png'), vis)
         
